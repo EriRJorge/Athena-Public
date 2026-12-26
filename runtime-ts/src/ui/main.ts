@@ -35,7 +35,7 @@ app.innerHTML = `
         <label class="control-label" for="memory-select">MEMORY</label>
         <select id="memory-select" aria-label="Memory adapter">
           <option value="STANDARD">STANDARD</option>
-          <option value="SNM">SNM · EXPERIMENTAL</option>
+          <option value="MNM">MNM · EXPERIMENTAL</option>
         </select>
       </div>
     </header>
@@ -132,7 +132,7 @@ function runCommand(text: string, overrides: Partial<SimulationInput> = {}): voi
     clockInput.value = `${String(overrides.hour).padStart(2, "0")}:30`;
   }
   if (commandInput) commandInput.value = text;
-  const memoryAdapter: MemoryAdapterMode = memorySelect?.value === "SNM" ? "SNM" : "STANDARD";
+  const memoryAdapter: MemoryAdapterMode = memorySelect?.value === "MNM" ? "MNM" : "STANDARD";
   const result = simulateRequest({ text, role, hour, memoryAdapter });
   const outcomeClass = result.decision.outcome.toLowerCase();
   decisionCard.className = `decision-card ${outcomeClass}`;

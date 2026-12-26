@@ -105,14 +105,14 @@ A.T.H.E.N.A. does **not** retrain underlying neural network weights from user co
 
 ---
 
-## Sopheclian Neural Mode (Experimental Memory Engine)
+## Metis Neural Model (Experimental Memory Engine)
 
-The optional SNM adapter models associative memory as a spatial graph: concepts
+The optional MNM adapter models associative memory as a spatial graph: concepts
 co-activated together drift closer, build weighted links, and may coalesce into
 macro-nodes. The A.T.H.E.N.A. runtime keeps its standard in-memory store as the
-default; select **SNM · Experimental** in the console to inspect its memory
+default; select **MNM · Experimental** in the console to inspect its memory
 hits. The Python prototype and standalone offline visualizer are documented in
-the [SNM guide](snm/README.md) and [visualizer](snm/visualizer.html).
+the [MNM guide](mnm/README.md) and [visualizer](mnm/visualizer.html).
 
 ---
 

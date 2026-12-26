@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { MemoryStore } from "../src/adapters/memory-store";
-import { SNMMemoryStore } from "../src/adapters/snm-memory";
+import { MNMMemoryStore } from "../src/adapters/mnm-memory";
 import { AthenaCore } from "../src/core/athena-core";
 
 function separation(left: { x: number; y: number }, right: { x: number; y: number }): number {
   return Math.hypot(right.x - left.x, right.y - left.y);
 }
 
-describe("SNM associative memory adapter", () => {
+describe("MNM associative memory adapter", () => {
   it("keeps the standard in-memory store as AthenaCore's default", () => {
     const core = new AthenaCore();
     expect(core.memoryStore).toBeInstanceOf(MemoryStore);
@@ -15,7 +15,7 @@ describe("SNM associative memory adapter", () => {
   });
 
   it("creates bounded four-state concept nodes and surfaces memory hits through AthenaCore", () => {
-    const memory = new SNMMemoryStore();
+    const memory = new MNMMemoryStore();
     const firstId = memory.remember("calendar planning", "session-alpha");
     const secondId = memory.remember("focus block", "session-alpha");
     expect(firstId).not.toBe(secondId);
@@ -29,14 +29,14 @@ describe("SNM associative memory adapter", () => {
 
     const core = new AthenaCore(memory);
     const trace = core.processIntent("calendar planning", "session-alpha");
-    expect(trace.adapter).toBe("SNM");
+    expect(trace.adapter).toBe("MNM");
     expect(trace.hits.length).toBeGreaterThan(0);
     expect(trace.hits[0]?.concepts).toContain("calendar planning");
     expect(memory.recall("calendar planning", "other-session")).toEqual([]);
   });
 
   it("pulls co-activated concepts closer in their shared session", () => {
-    const memory = new SNMMemoryStore({
+    const memory = new MNMMemoryStore({
       attractionStrength: 0.8,
       connectionRadius: 200,
       mergeThreshold: 0.01,
@@ -55,7 +55,7 @@ describe("SNM associative memory adapter", () => {
   });
 
   it("coalesces close nodes into a macro-node with combined concepts and mass", () => {
-    const memory = new SNMMemoryStore({
+    const memory = new MNMMemoryStore({
       attractionStrength: 0.8,
       connectionRadius: 200,
       mergeThreshold: 0.75,
@@ -75,7 +75,7 @@ describe("SNM associative memory adapter", () => {
   });
 
   it("keeps overlapping concept labels spatially isolated between sessions", () => {
-    const memory = new SNMMemoryStore({
+    const memory = new MNMMemoryStore({
       attractionStrength: 0.8,
       connectionRadius: 200,
       mergeThreshold: 2,

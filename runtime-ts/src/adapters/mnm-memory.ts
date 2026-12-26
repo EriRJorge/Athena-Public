@@ -1,21 +1,21 @@
 import type { IMemoryStore, MemoryHit } from "./interfaces";
 
-export interface SNMPosition {
+export interface MNMPosition {
   x: number;
   y: number;
 }
 
-export interface SNMNode {
+export interface MNMNode {
   id: string;
   concepts: Set<string>;
-  position: SNMPosition;
+  position: MNMPosition;
   connections: Map<string, number>;
   mass: number;
   activation: number;
   sessions: Set<string>;
 }
 
-export interface SNMMemoryOptions {
+export interface MNMMemoryOptions {
   attractionStrength?: number;
   repulsionStrength?: number;
   connectionRadius?: number;
@@ -25,7 +25,7 @@ export interface SNMMemoryOptions {
   maxNodes?: number;
 }
 
-const defaults: Required<SNMMemoryOptions> = {
+const defaults: Required<MNMMemoryOptions> = {
   attractionStrength: 0.28,
   repulsionStrength: 0.012,
   connectionRadius: 36,
@@ -61,7 +61,7 @@ function lexicalSimilarity(query: string, concepts: Iterable<string>): number {
   return best;
 }
 
-function distance(left: SNMPosition, right: SNMPosition): number {
+function distance(left: MNMPosition, right: MNMPosition): number {
   return Math.hypot(right.x - left.x, right.y - left.y);
 }
 
@@ -69,7 +69,7 @@ function sessionConceptKey(sessionId: string, concept: string): string {
   return `${sessionId}\u0000${concept}`;
 }
 
-function initialPosition(seed: string): SNMPosition {
+function initialPosition(seed: string): MNMPosition {
   let hash = 2166136261;
   for (const character of seed) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
   const unsigned = hash >>> 0;
@@ -78,15 +78,15 @@ function initialPosition(seed: string): SNMPosition {
   return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius };
 }
 
-export class SNMMemoryStore implements IMemoryStore {
-  public readonly name = "SNM";
-  private readonly nodes = new Map<string, SNMNode>();
+export class MNMMemoryStore implements IMemoryStore {
+  public readonly name = "MNM";
+  private readonly nodes = new Map<string, MNMNode>();
   private readonly conceptIndex = new Map<string, string>();
-  private readonly options: Required<SNMMemoryOptions>;
+  private readonly options: Required<MNMMemoryOptions>;
   private nextId = 1;
   public mergesExecuted = 0;
 
-  constructor(options: SNMMemoryOptions = {}) {
+  constructor(options: MNMMemoryOptions = {}) {
     this.options = { ...defaults, ...options };
   }
 
@@ -94,7 +94,7 @@ export class SNMMemoryStore implements IMemoryStore {
     return this.nodes.size;
   }
 
-  getNodes(): SNMNode[] {
+  getNodes(): MNMNode[] {
     return [...this.nodes.values()];
   }
 
@@ -155,10 +155,10 @@ export class SNMMemoryStore implements IMemoryStore {
       return existing.id;
     }
     if (this.nodes.size >= this.options.maxNodes) {
-      throw new Error("SNM node capacity reached; evict or reset the session before adding concepts.");
+      throw new Error("MNM node capacity reached; evict or reset the session before adding concepts.");
     }
-    const id = `snm-${String(this.nextId++).padStart(5, "0")}`;
-    const node: SNMNode = {
+    const id = `mnm-${String(this.nextId++).padStart(5, "0")}`;
+    const node: MNMNode = {
       id,
       concepts: new Set([concept]),
       position: initialPosition(concept),
@@ -280,7 +280,7 @@ export class SNMMemoryStore implements IMemoryStore {
     }
   }
 
-  private merge(left: SNMNode, right: SNMNode): void {
+  private merge(left: MNMNode, right: MNMNode): void {
     const totalMass = left.mass + right.mass;
     left.position = {
       x: (left.position.x * left.mass + right.position.x * right.mass) / totalMass,

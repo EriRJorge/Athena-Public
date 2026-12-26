@@ -1,6 +1,6 @@
-# The Sopheclian Neural Mode (SNM)
+# The Metis Neural Model (MNM)
 
-SNM is an experimental, local-only associative memory model. Concepts are
+MNM is an experimental, local-only associative memory model. Concepts are
 represented as spatial macro-nodes that move under activation, form weighted
 links when co-activated nearby, and merge when their positions cross a
 coalescence threshold. It is a prototype architecture, not a neuroscience
@@ -58,8 +58,8 @@ or access to personal data.
 Requires Python 3.11+ and NumPy:
 
 ```powershell
-py -m pip install -r .\snm\requirements.txt
-python .\snm\prototype.py --steps 120 --export .\snm_snapshot.json
+py -m pip install -r .\mnm\requirements.txt
+python .\mnm\prototype.py --steps 120 --export .\mnm_snapshot.json
 ```
 
 The console reports initial/final node counts, edges, merges, compression, and
@@ -81,10 +81,10 @@ them.
 ## A.T.H.E.N.A. memory adapter
 
 The optional TypeScript adapter is
-[`runtime-ts/src/adapters/snm-memory.ts`](../runtime-ts/src/adapters/snm-memory.ts).
+[`runtime-ts/src/adapters/mnm-memory.ts`](../runtime-ts/src/adapters/mnm-memory.ts).
 `AthenaCore` accepts the `IMemoryStore` interface and uses the standard
-in-memory `MemoryStore` by default; select SNM explicitly to use spatial
-associations. In the web console choose **SNM · Experimental** under
+in-memory `MemoryStore` by default; select MNM explicitly to use spatial
+associations. In the web console choose **MNM · Experimental** under
 **Memory** and evaluate commands to inspect the `Memory Hits` trace.
 
 The TypeScript adapter is bounded and process-local. It stores no files and

@@ -1,11 +1,11 @@
 import { decidePolicy, inferAction, makePolicyContext, riskForAction } from "./policy";
 import { routeModel } from "./model-router";
 import { AthenaCore } from "./athena-core";
-import { SNMMemoryStore } from "../adapters/snm-memory";
+import { MNMMemoryStore } from "../adapters/mnm-memory";
 import type { MemoryHit } from "../adapters/interfaces";
 import type { Action, CommandEnvelope, ModelRoute, PolicyDecision, Role } from "./types";
 
-export type MemoryAdapterMode = "STANDARD" | "SNM";
+export type MemoryAdapterMode = "STANDARD" | "MNM";
 
 export interface SimulationInput {
   text: string;
@@ -25,7 +25,7 @@ export interface SimulationResult {
 
 const memoryCores: Record<MemoryAdapterMode, AthenaCore> = {
   STANDARD: new AthenaCore(),
-  SNM: new AthenaCore(new SNMMemoryStore()),
+  MNM: new AthenaCore(new MNMMemoryStore()),
 };
 
 function payloadFor(action: Action, text: string): Record<string, unknown> {

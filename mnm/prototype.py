@@ -1,4 +1,4 @@
-"""Local, deterministic demonstration of the Sopheclian Neural Mode graph."""
+"""Local, deterministic demonstration of the Metis Neural Model graph."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ FloatVector = NDArray[np.float64]
 
 
 @dataclass
-class SNMNode:
+class MNMNode:
     """A macro-node representing one or more coalesced concepts."""
 
     node_id: int
@@ -27,7 +27,7 @@ class SNMNode:
 
 
 @dataclass(frozen=True)
-class SNMParameters:
+class MNMParameters:
     """Tunable graph physics with conservative local-demo defaults."""
 
     attraction: float = 0.12
@@ -40,7 +40,7 @@ class SNMParameters:
     activation_decay: float = 0.78
 
 
-class SNMGraph:
+class MNMGraph:
     """Two-dimensional spatial concept graph with weighted coalescence."""
 
     def __init__(
@@ -49,14 +49,14 @@ class SNMGraph:
         *,
         dimension: int = 2,
         seed: int = 17,
-        parameters: SNMParameters | None = None,
+        parameters: MNMParameters | None = None,
     ) -> None:
         if dimension not in (2, 3):
-            raise ValueError("SNM positions support two or three dimensions.")
+            raise ValueError("MNM positions support two or three dimensions.")
         self.dimension = dimension
-        self.parameters = parameters or SNMParameters()
+        self.parameters = parameters or MNMParameters()
         self._rng = np.random.default_rng(seed)
-        self.nodes: dict[int, SNMNode] = {}
+        self.nodes: dict[int, MNMNode] = {}
         self.concept_index: dict[str, int] = {}
         self._next_id = 0
         self.initial_node_count = 0
@@ -79,7 +79,7 @@ class SNMGraph:
                 raise ValueError(f"position must have {self.dimension} finite coordinates.")
         node_id = self._next_id
         self._next_id += 1
-        self.nodes[node_id] = SNMNode(node_id=node_id, position=point, concepts={clean})
+        self.nodes[node_id] = MNMNode(node_id=node_id, position=point, concepts={clean})
         self.concept_index[clean] = node_id
         return node_id
 
@@ -204,7 +204,7 @@ class SNMGraph:
                     merged = True
                     break
 
-    def _merge(self, left: SNMNode, right: SNMNode) -> None:
+    def _merge(self, left: MNMNode, right: MNMNode) -> None:
         left_mass = left.mass
         right_mass = right.mass
         total_mass = left_mass + right_mass
@@ -246,7 +246,7 @@ class SNMGraph:
         """Build a deterministic, serializable graph snapshot."""
         return {
             "schema_version": "1.0",
-            "engine": "SNM-local-prototype",
+            "engine": "MNM-local-prototype",
             "dimension": self.dimension,
             "metrics": self.metrics(),
             "nodes": [
@@ -266,7 +266,7 @@ class SNMGraph:
         }
 
     @staticmethod
-    def _distance(left: SNMNode, right: SNMNode) -> float:
+    def _distance(left: MNMNode, right: MNMNode) -> float:
         return float(np.linalg.norm(right.position - left.position))
 
     @staticmethod
@@ -291,10 +291,10 @@ SYNTHETIC_PAIRS = (
 )
 
 
-def run_demo(steps: int) -> SNMGraph:
+def run_demo(steps: int) -> MNMGraph:
     concepts = sorted({concept for pair in SYNTHETIC_PAIRS for concept in pair})
-    demo_parameters = SNMParameters(attraction=0.4, connection_radius=24.0, merge_threshold=2.0)
-    graph = SNMGraph(concepts, seed=23, parameters=demo_parameters)
+    demo_parameters = MNMParameters(attraction=0.4, connection_radius=24.0, merge_threshold=2.0)
+    graph = MNMGraph(concepts, seed=23, parameters=demo_parameters)
     for tick in range(steps):
         graph.coactivate(SYNTHETIC_PAIRS[tick % len(SYNTHETIC_PAIRS)])
     return graph
@@ -310,7 +310,7 @@ def main() -> int:
 
     graph = run_demo(args.steps)
     metrics = graph.metrics()
-    print("Sopheclian Neural Mode - local synthetic demonstration")
+    print("Metis Neural Model - local synthetic demonstration")
     print(f"Initial nodes: {metrics['initial_node_count']}")
     print(f"Final macro-nodes: {metrics['final_node_count']}")
     print(f"Total edges: {metrics['total_edges']}")
