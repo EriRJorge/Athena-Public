@@ -1,0 +1,6 @@
+{
+  "inbox_dir": "./data/inbox",
+  "outbox_dir": "./data/outbox",
+  "archive_dir": "./data/archive",
+  "poll_interval_seconds": 2.0
+}

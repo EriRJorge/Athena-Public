@@ -1,0 +1,2 @@
+numpy>=1.26
+# Optional: matplotlib>=3.8 for custom notebook visualization.

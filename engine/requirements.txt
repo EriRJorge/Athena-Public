@@ -1,0 +1,2 @@
+# The intake watcher uses only the Python standard library.
+# Runtime: Python >= 3.11

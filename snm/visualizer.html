@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07100f">
+  <meta name="description" content="Local, interactive Sopheclian Neural Mode spatial graph simulation.">
+  <title>Sopheclian Neural Mode — Spatial Graph Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07100f;
+      --panel: #0c1715;
+      --panel-raised: #101e1a;
+      --line: rgba(131, 188, 162, .16);
+      --muted: #7a9086;
+      --text: #e5f3eb;
+      --green: #6ce6a3;
+      --cyan: #70d8de;
+      --amber: #e8bd67;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 340px;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% -20%, rgba(39, 107, 77, .24), transparent 55%),
+        linear-gradient(160deg, #091412, var(--bg) 62%);
+    }
+    button, input { font: inherit; }
+    .app { max-width: 1500px; margin: 0 auto; padding: 0 34px 30px; }
+    .topbar { min-height: 74px; display: flex; align-items: center; border-bottom: 1px solid var(--line); gap: 18px; }
+    .brand { font-size: 14px; font-weight: 700; letter-spacing: .12em; white-space: nowrap; }
+    .brand-mark { color: var(--green); }
+    .top-tag { padding: 6px 9px; border: 1px solid rgba(108, 230, 163, .22); border-radius: 4px; color: #96c8ab; font: 9px Consolas, monospace; letter-spacing: .12em; }
+    .top-note { margin-left: auto; color: var(--muted); font: 10px Consolas, monospace; }
+    .local-indicator { display: inline-flex; align-items: center; gap: 7px; color: #a7ccb5; font: 9px Consolas, monospace; letter-spacing: .1em; }
+    .local-indicator::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+    .hero { display: flex; align-items: end; justify-content: space-between; padding: 37px 0 23px; gap: 18px; }
+    .eyebrow { margin: 0 0 10px; color: var(--green); font: 9px Consolas, monospace; letter-spacing: .17em; }
+    h1 { margin: 0 0 7px; font-size: clamp(25px, 3vw, 36px); font-weight: 550; letter-spacing: -.045em; }
+    .hero p:last-child { max-width: 650px; margin: 0; color: #94a69d; font-size: 12px; line-height: 1.6; }
+    .no-network { max-width: 260px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 5px; color: #a6b8ae; background: rgba(12, 23, 21, .72); font: 9px/1.55 Consolas, monospace; }
+    .telemetry { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: var(--line); }
+    .metric { min-height: 64px; padding: 12px 15px; background: rgba(10, 20, 17, .96); }
+    .metric-label { display: block; margin-bottom: 7px; color: #71877c; font: 8px Consolas, monospace; letter-spacing: .1em; }
+    .metric-value { color: #e4f3e9; font: 600 18px Consolas, monospace; }
+    .metric-value.accent { color: var(--green); }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; margin-top: 14px; align-items: start; }
+    .graph-panel, .control-panel { border: 1px solid var(--line); border-radius: 7px; background: rgba(11, 21, 18, .91); }
+    .graph-panel { min-width: 0; overflow: hidden; }
+    .panel-top { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 15px; border-bottom: 1px solid var(--line); }
+    .panel-title { color: #d4e6dc; font: 10px Consolas, monospace; letter-spacing: .1em; }
+    .legend { display: flex; align-items: center; gap: 15px; color: #81968b; font: 8px Consolas, monospace; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .legend-line { width: 13px; border-top: 2px solid var(--cyan); }
+    #graph { display: block; width: 100%; height: min(60vh, 590px); min-height: 390px; background:
+      radial-gradient(ellipse at center, rgba(20, 49, 37, .28), transparent 70%),
+      linear-gradient(rgba(77, 126, 100, .035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(77, 126, 100, .035) 1px, transparent 1px);
+      background-size: auto, 36px 36px, 36px 36px; }
+    .graph-caption { display: flex; justify-content: space-between; gap: 12px; padding: 10px 15px; border-top: 1px solid var(--line); color: #687d72; font: 8px Consolas, monospace; }
+    .controls { padding: 15px; }
+    .control-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    h2 { margin: 0; color: #d5e8dd; font: 11px Consolas, monospace; letter-spacing: .08em; }
+    .tiny-tag { color: #728a7d; font: 8px Consolas, monospace; }
+    .button-row { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 6px; margin-bottom: 17px; }
+    .control-button { min-height: 31px; padding: 0 7px; border: 1px solid rgba(128, 174, 149, .22); border-radius: 4px; color: #b8d0c2; background: #11201a; font: 9px Consolas, monospace; cursor: pointer; }
+    .control-button:hover { border-color: rgba(108, 230, 163, .6); color: #e4f5e9; }
+    .control-button.primary { border-color: rgba(108, 230, 163, .4); color: #092015; background: var(--green); font-weight: 700; }
+    .slider-control { margin: 13px 0; }
+    .slider-label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px; color: #9db3a7; font: 9px Consolas, monospace; }
+    .slider-value { color: var(--green); }
+    input[type="range"] { width: 100%; height: 13px; margin: 0; accent-color: var(--green); cursor: pointer; }
+    .divider { height: 1px; margin: 16px 0; background: var(--line); }
+    .thought-label { display: block; margin: 0 0 7px; color: #a9beb2; font: 9px Consolas, monospace; letter-spacing: .06em; }
+    .thought-entry { display: flex; gap: 5px; }
+    #thought-input { width: 100%; min-width: 0; height: 34px; padding: 0 9px; border: 1px solid rgba(128, 174, 149, .22); border-radius: 4px; outline: none; color: #e1f1e6; background: #08110e; font-size: 10px; }
+    #thought-input:focus { border-color: rgba(108, 230, 163, .65); }
+    #inject-button { flex: 0 0 auto; padding: 0 9px; border: 1px solid rgba(108, 230, 163, .32); border-radius: 4px; color: var(--green); background: #11231a; font: 9px Consolas, monospace; cursor: pointer; }
+    .thought-hint { margin: 7px 0 0; color: #64796d; font: 8px/1.5 Consolas, monospace; }
+    .pulse-status { min-height: 25px; margin-top: 8px; color: #86c59f; font: 8px/1.5 Consolas, monospace; }
+    .equation { display: flex; flex-wrap: wrap; gap: 9px 20px; margin-top: 14px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 6px; color: #9db0a5; background: rgba(10, 20, 17, .83); font: 9px Consolas, monospace; }
+    .equation strong { color: #72dca0; font-weight: 500; }
+    .footer { display: flex; justify-content: space-between; gap: 15px; padding-top: 19px; color: #5d7166; font: 8px Consolas, monospace; letter-spacing: .05em; }
+    @media (max-width: 930px) {
+      .workspace { grid-template-columns: 1fr; }
+      .control-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+      .control-heading, .button-row, .divider, .thought-control { grid-column: 1 / -1; }
+      .slider-control { margin: 9px 0; }
+      #graph { height: 55vh; }
+    }
+    @media (max-width: 600px) {
+      .app { padding: 0 13px 22px; }
+      .topbar { flex-wrap: wrap; padding: 13px 0; }
+      .top-note { width: 100%; margin-left: 0; }
+      .hero { align-items: start; flex-direction: column; padding-top: 27px; }
+      .telemetry { grid-template-columns: repeat(2, 1fr); }
+      .metric:last-child { grid-column: 1 / -1; }
+      .metric { min-height: 58px; }
+      #graph { min-height: 360px; height: 48vh; }
+      .legend { gap: 8px; }
+      .legend-item:last-child { display: none; }
+      .graph-caption, .footer { flex-direction: column; }
+      .control-panel { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">ァ</span> A.T.H.E.N.A. <span class="brand-mark">:</span></div>
+      <span class="top-tag">SOPHECLIAN NEURAL MODE</span>
+      <span class="top-note">SPATIAL ASSOCIATIVE MEMORY / EXPERIMENTAL</span>
+      <span class="local-indicator">LOCAL ONLY</span>
+    </header>
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow">SNM // SPATIAL GRAPH LAB</p>
+        <h1>Thoughts find their own gravity.</h1>
+        <p>Concept nodes carry position, sparse weighted connections, activation and mass. Co-activation pulls related ideas together; close nodes coalesce into larger macro-nodes.</p>
+      </div>
+      <div class="no-network">OFFLINE SIMULATION<br>NO API · NO STORAGE · NO NETWORK REQUESTS</div>
+    </section>
+
+    <section class="telemetry" aria-label="Live graph telemetry">
+      <div class="metric"><span class="metric-label">ACTIVE NODES</span><strong class="metric-value accent" id="active-nodes">0</strong></div>
+      <div class="metric"><span class="metric-label">TOTAL EDGES</span><strong class="metric-value" id="total-edges">0</strong></div>
+      <div class="metric"><span class="metric-label">MERGES EXECUTED</span><strong class="metric-value" id="merge-count">0</strong></div>
+      <div class="metric"><span class="metric-label">COMPRESSION RATIO</span><strong class="metric-value" id="compression-ratio">1.00×</strong></div>
+      <div class="metric"><span class="metric-label">LARGEST MACRO-NODE</span><strong class="metric-value" id="largest-node">1 micro</strong></div>
+    </section>
+
+    <section class="workspace">
+      <article class="graph-panel">
+        <div class="panel-top">
+          <span class="panel-title">LIVE NEURAL FIELD / 2D PROJECTION</span>
+          <span class="legend">
+            <span class="legend-item"><i class="legend-dot"></i>ACTIVATION</span>
+            <span class="legend-item"><i class="legend-line"></i>WEIGHTED EDGE</span>
+          </span>
+        </div>
+        <canvas id="graph" aria-label="Animated spatial graph of concepts"></canvas>
+        <div class="graph-caption"><span>NODE AREA ∝ MASS · EDGE LUMINANCE ∝ WEIGHT × e<sup>−αd</sup></span><span id="tick-readout">TICK 0000</span></div>
+      </article>
+
+      <aside class="control-panel">
+        <div class="controls">
+          <div class="control-heading"><h2>SIMULATION CONTROL</h2><span class="tiny-tag">PHYSICS / v1.0</span></div>
+          <div class="button-row">
+            <button class="control-button primary" id="play-button" type="button">Ⅱ PAUSE</button>
+            <button class="control-button" id="step-button" type="button">STEP →</button>
+            <button class="control-button" id="reset-button" type="button">↻ RESET</button>
+          </div>
+          <div class="slider-control">
+            <label class="slider-label" for="attraction"><span>Attraction Strength</span><output class="slider-value" id="attraction-value">0.018</output></label>
+            <input id="attraction" type="range" min="0.002" max="0.045" step="0.001" value="0.018">
+          </div>
+          <div class="slider-control">
+            <label class="slider-label" for="repulsion"><span>Repulsion</span><output class="slider-value" id="repulsion-value">0.72</output></label>
+            <input id="repulsion" type="range" min="0.10" max="2.00" step="0.02" value="0.72">
+          </div>
+          <div class="slider-control">
+            <label class="slider-label" for="merge-threshold"><span>Merge Threshold (ε)</span><output class="slider-value" id="merge-value">15 px</output></label>
+            <input id="merge-threshold" type="range" min="5" max="38" step="1" value="15">
+          </div>
+          <div class="slider-control">
+            <label class="slider-label" for="distance-decay"><span>Distance Decay (α)</span><output class="slider-value" id="decay-value">0.006</output></label>
+            <input id="distance-decay" type="range" min="0.001" max="0.025" step="0.001" value="0.006">
+          </div>
+          <div class="slider-control">
+            <label class="slider-label" for="pruning-rate"><span>Pruning Rate</span><output class="slider-value" id="pruning-value">0.004</output></label>
+            <input id="pruning-rate" type="range" min="0.001" max="0.020" step="0.001" value="0.004">
+          </div>
+          <div class="divider"></div>
+          <div class="thought-control">
+            <label class="thought-label" for="thought-input">INJECT THOUGHT PULSE</label>
+            <div class="thought-entry">
+              <input id="thought-input" type="text" maxlength="160" placeholder="calendar, planning, focus">
+              <button id="inject-button" type="button">FIRE ↗</button>
+            </div>
+            <p class="thought-hint">Separate concepts with commas. All concepts activate together and drift toward association.</p>
+            <div class="pulse-status" id="pulse-status" aria-live="polite">Synthetic concept stream active.</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="equation" aria-label="SNM physics summary">
+      <span><strong>PROPAGATION</strong> Sᵢ→ⱼ = aᵢ · wᵢⱼ · e<sup>−αdᵢⱼ</sup></span>
+      <span><strong>INERTIA</strong> Δpᵢ ∝ Fᵢ / mᵢ</span>
+      <span><strong>GROWTH</strong> co-active + d &lt; R → link</span>
+      <span><strong>COALESCENCE</strong> d &lt; ε → macro-node</span>
+    </section>
+
+    <footer class="footer"><span>SOPHECLIAN NEURAL MODE · A.T.H.E.N.A. EXPERIMENTAL ADAPTER</span><span>ALL CONCEPTS ARE SYNTHETIC AND HELD IN MEMORY ONLY</span></footer>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+      const canvas = document.getElementById("graph");
+      const context = canvas.getContext("2d");
+      const ui = {
+        active: document.getElementById("active-nodes"),
+        edges: document.getElementById("total-edges"),
+        merges: document.getElementById("merge-count"),
+        ratio: document.getElementById("compression-ratio"),
+        largest: document.getElementById("largest-node"),
+        tick: document.getElementById("tick-readout"),
+        status: document.getElementById("pulse-status"),
+        play: document.getElementById("play-button"),
+        input: document.getElementById("thought-input")
+      };
+      const sliders = {
+        attraction: document.getElementById("attraction"),
+        repulsion: document.getElementById("repulsion"),
+        merge: document.getElementById("merge-threshold"),
+        decay: document.getElementById("distance-decay"),
+        pruning: document.getElementById("pruning-rate")
+      };
+      const outputs = {
+        attraction: document.getElementById("attraction-value"),
+        repulsion: document.getElementById("repulsion-value"),
+        merge: document.getElementById("merge-value"),
+        decay: document.getElementById("decay-value"),
+        pruning: document.getElementById("pruning-value")
+      };
+      const seedConcepts = [
+        "calendar", "meeting", "agenda", "planning", "focus", "deep work",
+        "code", "review", "quality", "release", "deployment", "service",
+        "notes", "research", "ideas", "briefing", "tasks", "priority"
+      ];
+      const sim = {
+        nodes: [],
+        width: 1,
+        height: 1,
+        dpr: 1,
+        running: true,
+        tick: 0,
+        initialCount: seedConcepts.length,
+        mergeCount: 0,
+        pulseTicks: 0,
+        activePulse: new Set(),
+        linkFlashes: [],
+        mergeRings: [],
+        animationFrame: 0,
+        randomSeed: 81371,
+        parameters: { attraction: 0.018, repulsion: 0.72, merge: 15, decay: 0.006, pruning: 0.004, connectionRadius: 96 }
+      };
+
+      function random() {
+        sim.randomSeed = (sim.randomSeed * 1664525 + 1013904223) >>> 0;
+        return sim.randomSeed / 4294967296;
+      }
+
+      function nodeRadius(node) {
+        return 5 + Math.sqrt(node.mass) * 4;
+      }
+
+      function createNode(name, x, y) {
+        const key = name.trim().toLocaleLowerCase();
+        const existing = sim.nodes.find((node) => node.concepts.has(key));
+        if (existing) return existing;
+        const node = {
+          id: `n${sim.tick}-${Math.floor(random() * 1000000)}`,
+          concepts: new Set([key]),
+          label: name.trim(),
+          x: x === undefined ? 40 + random() * Math.max(40, sim.width - 80) : x,
+          y: y === undefined ? 40 + random() * Math.max(40, sim.height - 80) : y,
+          vx: 0,
+          vy: 0,
+          mass: 1,
+          activation: 0,
+          connections: new Map(),
+          flash: 0,
+          mergeGlow: 0
+        };
+        sim.nodes.push(node);
+        return node;
+      }
+
+      function resetGraph() {
+        sim.randomSeed = 81371;
+        sim.tick = 0;
+        sim.mergeCount = 0;
+        sim.pulseTicks = 0;
+        sim.activePulse.clear();
+        sim.linkFlashes = [];
+        sim.mergeRings = [];
+        sim.nodes = [];
+        const centers = [
+          [0.25, 0.32], [0.29, 0.39], [0.22, 0.45], [0.31, 0.49],
+          [0.72, 0.31], [0.77, 0.39], [0.68, 0.44], [0.74, 0.50],
+          [0.48, 0.70], [0.55, 0.74], [0.44, 0.79], [0.62, 0.69],
+          [0.17, 0.75], [0.84, 0.72], [0.49, 0.28], [0.57, 0.35],
+          [0.37, 0.68], [0.88, 0.52]
+        ];
+        seedConcepts.forEach((concept, index) => {
+          const center = centers[index] || [0.5, 0.5];
+          createNode(concept, center[0] * sim.width + (random() - 0.5) * 22, center[1] * sim.height + (random() - 0.5) * 22);
+        });
+        sim.initialCount = sim.nodes.length;
+        [
+          ["calendar", "meeting"], ["meeting", "agenda"], ["code", "review"],
+          ["review", "quality"], ["release", "deployment"], ["deployment", "production"],
+          ["notes", "research"], ["planning", "focus"]
+        ].forEach(([leftName, rightName]) => {
+          const left = sim.nodes.find((node) => node.concepts.has(leftName));
+          const right = sim.nodes.find((node) => node.concepts.has(rightName));
+          if (left && right) {
+            left.connections.set(right.id, 0.42);
+            right.connections.set(left.id, 0.42);
+          }
+        });
+        updateTelemetry();
+      }
+
+      function pulse(names, duration) {
+        sim.activePulse.clear();
+        const selected = names.map((name) => createNode(name)).filter(Boolean);
+        selected.forEach((node) => {
+          node.activation = 1;
+          node.flash = 1;
+          sim.activePulse.add(node.id);
+        });
+        sim.pulseTicks = duration;
+        return selected;
+      }
+
+      function clampActivation(value) {
+        return Math.max(0, Math.min(1, value));
+      }
+
+      function stepSimulation() {
+        sim.tick += 1;
+        const activeIds = sim.pulseTicks > 0 ? sim.activePulse : new Set();
+        const signal = new Map(sim.nodes.map((node) => [node.id, 0]));
+        for (const source of sim.nodes) {
+          for (const [targetId, weight] of source.connections) {
+            const target = sim.nodes.find((node) => node.id === targetId);
+            if (!target) continue;
+            const distance = Math.hypot(target.x - source.x, target.y - source.y);
+            const incoming = source.activation * weight * Math.exp(-sim.parameters.decay * distance);
+            signal.set(target.id, (signal.get(target.id) || 0) + incoming);
+          }
+        }
+        sim.nodes.forEach((node) => {
+          if (!activeIds.has(node.id)) node.activation = clampActivation(node.activation * 0.92 + (signal.get(node.id) || 0) * 0.035);
+        });
+        const forces = new Map(sim.nodes.map((node) => [node.id, { x: 0, y: 0 }]));
+        for (let i = 0; i < sim.nodes.length; i += 1) {
+          const left = sim.nodes[i];
+          if (!left) continue;
+          for (let j = i + 1; j < sim.nodes.length; j += 1) {
+            const right = sim.nodes[j];
+            if (!right) continue;
+            const dx = right.x - left.x;
+            const dy = right.y - left.y;
+            const distance = Math.hypot(dx, dy);
+            if (distance < 0.001) continue;
+            const bothActive = activeIds.has(left.id) && activeIds.has(right.id);
+            const existingWeight = left.connections.get(right.id);
+            const edgeWeight = existingWeight === undefined ? 0.4 : existingWeight;
+            let strength = 0;
+            if (bothActive && edgeWeight >= 0) {
+              strength = sim.parameters.attraction * edgeWeight * left.activation * right.activation;
+            } else if (distance < sim.parameters.connectionRadius * 1.7) {
+              strength = -sim.parameters.repulsion * 0.00008 / Math.max(1, distance);
+            }
+            if (strength !== 0) {
+              const magnitude = Math.min(1.6, Math.abs(strength) * distance);
+              const sign = Math.sign(strength);
+              const forceLeft = forces.get(left.id);
+              const forceRight = forces.get(right.id);
+              if (forceLeft && forceRight) {
+                forceLeft.x += dx / distance * magnitude * sign;
+                forceLeft.y += dy / distance * magnitude * sign;
+                forceRight.x -= dx / distance * magnitude * sign;
+                forceRight.y -= dy / distance * magnitude * sign;
+              }
+            }
+            if (bothActive && existingWeight === undefined && distance <= sim.parameters.connectionRadius) {
+              left.connections.set(right.id, 0.34);
+              right.connections.set(left.id, 0.34);
+              left.flash = 1;
+              right.flash = 1;
+              sim.linkFlashes.push({ x1: left.x, y1: left.y, x2: right.x, y2: right.y, age: 0 });
+            }
+          }
+        }
+        sim.nodes.forEach((node) => {
+          const force = forces.get(node.id);
+          if (!force) return;
+          node.vx = (node.vx + force.x / node.mass) * 0.82;
+          node.vy = (node.vy + force.y / node.mass) * 0.82;
+          const speed = Math.hypot(node.vx, node.vy);
+          if (speed > 2.5) {
+            node.vx = node.vx / speed * 2.5;
+            node.vy = node.vy / speed * 2.5;
+          }
+          node.x = Math.max(14, Math.min(sim.width - 14, node.x + node.vx));
+          node.y = Math.max(14, Math.min(sim.height - 14, node.y + node.vy));
+          node.flash *= 0.90;
+          node.mergeGlow *= 0.91;
+        });
+        decayAndPrune();
+        mergeNearby();
+        sim.linkFlashes = sim.linkFlashes.filter((flash) => {
+          flash.age += 1;
+          return flash.age < 18;
+        });
+        if (sim.pulseTicks > 0) sim.pulseTicks -= 1;
+        updateTelemetry();
+      }
+
+      function decayAndPrune() {
+        const visited = new Set();
+        sim.nodes.forEach((node) => {
+          for (const [otherId, weight] of [...node.connections.entries()]) {
+            const key = [node.id, otherId].sort().join(":");
+            if (visited.has(key)) continue;
+            visited.add(key);
+            const other = sim.nodes.find((candidate) => candidate.id === otherId);
+            if (!other) {
+              node.connections.delete(otherId);
+              continue;
+            }
+            const distance = Math.hypot(other.x - node.x, other.y - node.y);
+            const decayed = weight * (1 - sim.parameters.pruning * (1 + sim.parameters.decay * distance));
+            if (Math.abs(decayed) < 0.04) {
+              node.connections.delete(otherId);
+              other.connections.delete(node.id);
+            } else {
+              node.connections.set(otherId, decayed);
+              other.connections.set(node.id, decayed);
+            }
+          }
+        });
+      }
+
+      function mergeNearby() {
+        let didMerge = true;
+        while (didMerge) {
+          didMerge = false;
+          outer: for (let i = 0; i < sim.nodes.length; i += 1) {
+            const left = sim.nodes[i];
+            if (!left) continue;
+            for (let j = i + 1; j < sim.nodes.length; j += 1) {
+              const right = sim.nodes[j];
+              if (!right || Math.hypot(right.x - left.x, right.y - left.y) >= sim.parameters.merge) continue;
+              mergeNodes(left, right);
+              sim.mergeCount += 1;
+              didMerge = true;
+              break outer;
+            }
+          }
+        }
+      }
+
+      function mergeNodes(left, right) {
+        const totalMass = left.mass + right.mass;
+        left.x = (left.x * left.mass + right.x * right.mass) / totalMass;
+        left.y = (left.y * left.mass + right.y * right.mass) / totalMass;
+        left.mass = totalMass;
+        left.activation = Math.max(left.activation, right.activation);
+        left.mergeGlow = 1;
+        right.concepts.forEach((concept) => left.concepts.add(concept));
+        left.label = [...left.concepts].slice(0, 2).join(" + ");
+        right.connections.forEach((weight, neighborId) => {
+          if (neighborId === left.id) return;
+          const neighbor = sim.nodes.find((node) => node.id === neighborId);
+          if (!neighbor) return;
+          const combinedWeight = Math.max(left.connections.get(neighborId) || 0, weight);
+          left.connections.set(neighborId, combinedWeight);
+          neighbor.connections.delete(right.id);
+          neighbor.connections.set(left.id, combinedWeight);
+        });
+        left.connections.delete(right.id);
+        sim.activePulse.delete(right.id);
+        sim.nodes = sim.nodes.filter((node) => node !== right);
+        sim.mergeRings.push({ x: left.x, y: left.y, age: 0 });
+      }
+
+      function draw() {
+        if (!context) return;
+        context.clearRect(0, 0, sim.width, sim.height);
+        sim.linkFlashes.forEach((flash) => {
+          const opacity = (1 - flash.age / 18) * 0.8;
+          context.beginPath();
+          context.moveTo(flash.x1, flash.y1);
+          context.lineTo(flash.x2, flash.y2);
+          context.strokeStyle = `rgba(116, 255, 188, ${opacity})`;
+          context.lineWidth = 2;
+          context.stroke();
+        });
+        sim.nodes.forEach((node) => {
+          node.connections.forEach((weight, otherId) => {
+            if (node.id.localeCompare(otherId) >= 0) return;
+            const other = sim.nodes.find((candidate) => candidate.id === otherId);
+            if (!other) return;
+            const distance = Math.hypot(other.x - node.x, other.y - node.y);
+            const fade = Math.exp(-sim.parameters.decay * distance);
+            const intensity = Math.max(0.035, Math.min(0.9, Math.abs(weight) * fade));
+            const color = weight < 0 ? `rgba(246, 122, 112, ${intensity})` : `rgba(92, 221, 185, ${intensity})`;
+            context.beginPath();
+            context.moveTo(node.x, node.y);
+            context.lineTo(other.x, other.y);
+            context.strokeStyle = color;
+            context.lineWidth = 0.7 + Math.abs(weight) * 2.6;
+            context.stroke();
+          });
+        });
+        sim.mergeRings.forEach((ring) => {
+          const radius = 9 + ring.age * 2.1;
+          context.beginPath();
+          context.arc(ring.x, ring.y, radius, 0, Math.PI * 2);
+          context.strokeStyle = `rgba(236, 199, 104, ${Math.max(0, 0.7 - ring.age / 24)})`;
+          context.lineWidth = 1.5;
+          context.stroke();
+        });
+        sim.mergeRings = sim.mergeRings.filter((ring) => {
+          ring.age += 1;
+          return ring.age < 24;
+        });
+        sim.nodes.forEach((node) => {
+          const radius = nodeRadius(node);
+          const glow = 8 + node.activation * 20 + node.mergeGlow * 15;
+          const hue = node.activation > 0.45 ? "102, 236, 164" : "94, 196, 185";
+          context.save();
+          context.shadowBlur = glow;
+          context.shadowColor = `rgba(${hue}, ${0.32 + node.activation * 0.58})`;
+          context.beginPath();
+          context.arc(node.x, node.y, radius, 0, Math.PI * 2);
+          context.fillStyle = `rgba(${hue}, ${0.24 + node.activation * 0.44})`;
+          context.fill();
+          context.shadowBlur = 0;
+          context.strokeStyle = `rgba(178, 255, 213, ${0.46 + node.activation * 0.48})`;
+          context.lineWidth = node.mass > 1 ? 1.8 : 1;
+          context.stroke();
+          context.restore();
+          if (node.mass > 1) {
+            context.fillStyle = "#ecf9ef";
+            context.font = "9px Consolas, monospace";
+            context.textAlign = "center";
+            context.fillText(`×${node.mass}`, node.x, node.y + 3);
+          }
+          context.fillStyle = `rgba(185, 207, 194, ${0.42 + node.activation * 0.48})`;
+          context.font = "9px Segoe UI, Arial, sans-serif";
+          context.textAlign = "center";
+          context.fillText(node.label.length > 22 ? `${node.label.slice(0, 20)}…` : node.label, node.x, node.y + radius + 13);
+        });
+      }
+
+      function updateTelemetry() {
+        const edgeCount = sim.nodes.reduce((sum, node) => sum + node.connections.size, 0) / 2;
+        const largest = Math.max(1, ...sim.nodes.map((node) => node.mass));
+        ui.active.textContent = String(sim.nodes.length);
+        ui.edges.textContent = String(Math.round(edgeCount));
+        ui.merges.textContent = String(sim.mergeCount);
+        ui.ratio.textContent = `${(sim.initialCount / Math.max(1, sim.nodes.length)).toFixed(2)}×`;
+        ui.largest.textContent = `${largest} micro${largest === 1 ? "" : "s"}`;
+        ui.tick.textContent = `TICK ${String(sim.tick).padStart(4, "0")}`;
+      }
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        const oldWidth = sim.width;
+        const oldHeight = sim.height;
+        sim.dpr = Math.min(2, window.devicePixelRatio || 1);
+        sim.width = Math.max(1, rect.width);
+        sim.height = Math.max(1, rect.height);
+        canvas.width = Math.floor(sim.width * sim.dpr);
+        canvas.height = Math.floor(sim.height * sim.dpr);
+        context.setTransform(sim.dpr, 0, 0, sim.dpr, 0, 0);
+        if (oldWidth > 1 && oldHeight > 1) {
+          sim.nodes.forEach((node) => {
+            node.x = node.x / oldWidth * sim.width;
+            node.y = node.y / oldHeight * sim.height;
+          });
+        }
+        if (sim.nodes.length === 0) resetGraph();
+        draw();
+      }
+
+      function animate() {
+        if (sim.running) {
+          stepSimulation();
+        } else {
+          sim.nodes.forEach((node) => {
+            node.flash *= 0.96;
+            node.mergeGlow *= 0.96;
+          });
+        }
+        draw();
+        sim.animationFrame = window.requestAnimationFrame(animate);
+      }
+
+      function injectThought() {
+        const concepts = ui.input.value.split(",").map((value) => value.trim()).filter(Boolean).slice(0, 12);
+        if (concepts.length === 0) {
+          ui.status.textContent = "Enter one or more comma-separated concepts.";
+          return;
+        }
+        if (concepts.some((concept) => concept.length > 48 || /[\u0000-\u001f\u007f]/u.test(concept))) {
+          ui.status.textContent = "Each concept must be 1–48 printable characters.";
+          return;
+        }
+        const selected = pulse(concepts, 35);
+        ui.status.textContent = `Pulse active: ${selected.map((node) => node.label).join(" · ")}`;
+        ui.input.value = "";
+        stepSimulation();
+        draw();
+      }
+
+      document.getElementById("play-button").addEventListener("click", (event) => {
+        sim.running = !sim.running;
+        const button = event.currentTarget;
+        button.textContent = sim.running ? "Ⅱ PAUSE" : "▶ PLAY";
+        button.classList.toggle("primary", sim.running);
+      });
+      document.getElementById("step-button").addEventListener("click", () => {
+        if (sim.pulseTicks === 0) sim.activePulse.clear();
+        stepSimulation();
+        draw();
+      });
+      document.getElementById("reset-button").addEventListener("click", () => {
+        resetGraph();
+        draw();
+      });
+      document.getElementById("inject-button").addEventListener("click", injectThought);
+      ui.input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") injectThought();
+      });
+      Object.entries(sliders).forEach(([key, slider]) => {
+        slider.addEventListener("input", () => {
+          const value = Number(slider.value);
+          if (key === "attraction") sim.parameters.attraction = value;
+          if (key === "repulsion") sim.parameters.repulsion = value;
+          if (key === "merge") sim.parameters.merge = value;
+          if (key === "decay") sim.parameters.decay = value;
+          if (key === "pruning") sim.parameters.pruning = value;
+          outputs[key].textContent = key === "merge" ? `${value} px` : value.toFixed(3);
+        });
+      });
+      new ResizeObserver(resize).observe(canvas);
+      resize();
+      animate();
+    })();
+  </script>
+</body>
+</html>
